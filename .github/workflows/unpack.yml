@@ -1,0 +1,26 @@
+name: Unpack Game Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract game files
+        run: |
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          mkdir -p /tmp/game
+          unzip -q "$ZIP" -d /tmp/game
+          cp -R /tmp/game/guichu-legend-web/. .
+          rm "$ZIP"
+
+      - name: Save extracted files
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Extract game project
